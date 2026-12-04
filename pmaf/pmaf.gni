@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Independent Android password-manager app built on top of a brave-core
+# checkout. Nothing outside //pmaf depends on these targets, and upstream
+# files are never edited, so monthly rebases stay conflict-free.
+
+declare_args() {
+  # Phase 2+ sync engine wiring. Off until the sync adapter shims are proven;
+  # M1/M3 (offline vault + autofill) build and run without it.
+  pmaf_enable_sync = true
+
+  # Attach //pmaf:all to //brave:all so the app's targets are parsed into
+  # normal brave gn graphs (and built by "ninja all" CI). Only new files
+  # inside //pmaf back this; flip to false to drop pmaf from the graph.
+  pmaf_enable_build_graph = true
+}
+
+pmaf_java_package = "app/passwordsforbrave/android"

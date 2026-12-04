@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+source_set("core") {
+  sources = [
+    "crypto/keystore.cc",
+    "crypto/keystore.h",
+    "crypto/keystore_key_provider.cc",
+    "crypto/keystore_key_provider.h",
+    "crypto/seed_store.cc",
+    "crypto/seed_store.h",
+    "vault/vault_service.cc",
+    "vault/vault_service.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//components/os_crypt/async/browser",
+    "//components/os_crypt/async/common",
+    "//components/password_manager/core/browser",
+    "//sql",
+    "//url",
+  ]
+}

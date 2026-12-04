@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon foreground: a key rotated to point at three sync dots. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108" tools:ignore="UnusedResources">
+
+  <group
+      android:pivotX="54"
+      android:pivotY="54"
+      android:rotation="45">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M40,30a14,14 0 1,0 28,0a14,14 0 1,0 -28,0Z M48,30a6,6 0 1,0 12,0a6,6 0 1,0 -12,0Z M50,40h8v38h-8Z M58,62h8v6h-8Z M58,70h6v5h-6Z" />
+  </group>
+
+  <path
+      android:fillColor="#FB542B"
+      android:pathData="M25.5,40a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0Z M30.5,32a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0Z M38.5,26.5a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0Z" />
+</vector>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+  <style name="Theme.Pmaf" parent="android:Theme.DeviceDefault.Light.DarkActionBar">
+    <item name="android:colorPrimary">@color/pmaf_primary</item>
+    <item name="android:colorAccent">@color/pmaf_accent</item>
+  </style>
+</resources>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+  <EditText
+      android:importantForAutofill="no"
+android:id="@+id/origin"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:hint="@string/field_origin"
+      android:inputType="textUri" />
+
+  <EditText
+      android:importantForAutofill="no"
+android:id="@+id/username"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:hint="@string/field_username"
+      android:inputType="textNoSuggestions" />
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal">
+
+    <EditText
+        android:importantForAutofill="no"
+android:id="@+id/password"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:hint="@string/field_password"
+        android:inputType="textPassword" />
+
+    <Button
+        android:id="@+id/btn_show"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/show_password" />
+  </LinearLayout>
+
+  <EditText
+      android:importantForAutofill="no"
+android:id="@+id/note"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:hint="@string/field_note"
+      android:inputType="textMultiLine" />
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:orientation="horizontal">
+
+    <Button
+        android:id="@+id/btn_save"
+        style="?android:attr/buttonBarButtonStyle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/save" />
+
+    <Button
+        android:id="@+id/btn_delete"
+        style="?android:attr/buttonBarButtonStyle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/delete" />
+  </LinearLayout>
+</LinearLayout>

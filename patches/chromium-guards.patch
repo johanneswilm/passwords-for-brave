@@ -1,0 +1,197 @@
+diff --git a/base/android/android_info.cc b/base/android/android_info.cc
+index 887a7c69b21c7..d66b6271f93b6 100644
+--- a/base/android/android_info.cc
++++ b/base/android/android_info.cc
+@@ -64,6 +64,13 @@ static std::optional<IAndroidInfo>& get_holder() {
+ const IAndroidInfo& get_android_info() {
+   const std::optional<IAndroidInfo>& holder = get_holder();
+   if (!holder.has_value()) {
++    if (!base::android::IsJavaAvailable()) {
++      // Brave: standalone embedders (see //brave/pmaf) have no Java bridge.
++      // Use value-initialized defaults (empty model/manufacturer, sdkInt 0)
++      // instead of aborting in AttachCurrentThread().
++      get_holder().emplace(IAndroidInfo{});
++      return *get_holder();
++    }
+     Java_AndroidInfo_nativeReadyForFields(AttachCurrentThread());
+   }
+   return *holder;
+diff --git a/base/android/device_info.cc b/base/android/device_info.cc
+index f9657f1bbcb6a..6e5bee173b823 100644
+--- a/base/android/device_info.cc
++++ b/base/android/device_info.cc
+@@ -58,6 +58,13 @@ static base::Lock& get_device_info_lock() {
+ IDeviceInfo& get_device_info() {
+   std::optional<IDeviceInfo>& holder = get_holder();
+   if (!holder.has_value()) {
++    if (!base::android::IsJavaAvailable()) {
++      // Brave: standalone embedders (see //brave/pmaf) have no Java device
++      // info bridge. Fall back to plain-phone defaults instead of aborting
++      // in AttachCurrentThread().
++      holder.emplace();
++      return *holder;
++    }
+     Java_DeviceInfo_nativeReadyForFields(AttachCurrentThread());
+   }
+   return *holder;
+diff --git a/base/android/pre_freeze_background_memory_trimmer.cc b/base/android/pre_freeze_background_memory_trimmer.cc
+index 717acaba05398..f43af0ab38d9b 100644
+--- a/base/android/pre_freeze_background_memory_trimmer.cc
++++ b/base/android/pre_freeze_background_memory_trimmer.cc
+@@ -428,6 +429,12 @@ void PreFreezeBackgroundMemoryTrimmer::RegisterPrivateMemoryFootprintMetric() {
+ 
+ // static
+ bool PreFreezeBackgroundMemoryTrimmer::SupportsModernTrim() {
++  if (!base::android::IsJavaAvailable()) {
++    // Brave: standalone embedders (see //brave/pmaf) have no Java bridge;
++    // constructing the singleton (android_info / ApplicationStatusListener)
++    // would abort. Behave like a pre-U device (legacy delayed posts).
++    return false;
++  }
+   return Instance().supports_modern_trim_;
+ }
+ 
+diff --git a/components/sync/engine/net/sync_server_connection_manager.cc b/components/sync/engine/net/sync_server_connection_manager.cc
+index 489f277843305..33bf03682fff3 100644
+--- a/components/sync/engine/net/sync_server_connection_manager.cc
++++ b/components/sync/engine/net/sync_server_connection_manager.cc
+@@ -76,7 +76,14 @@ HttpResponse Connection::PostRequestAndDownloadResponse(
+ 
+   if (!access_token.empty()) {
+     net::HttpRequestHeaders headers;
+-    headers.SetHeader("Authorization", "Bearer " + access_token);
++    // Brave (chromium_src overlay not applied in this checkout): the sync
++    // access token carries a CRLF-separated BraveServiceKey header appended
++    // (BraveSyncAuthManager::GenerateAccessToken); a single SetHeader value
++    // with embedded CRLF is dropped by the network stack. AddHeadersFromString
++    // splits on CRLF into separate headers (same as
++    // brave/chromium_src/components/sync/engine/net/
++    // sync_server_connection_manager.cc).
++    headers.AddHeadersFromString("Authorization: Bearer " + access_token);
+     post_provider_->SetExtraRequestHeaders(headers);
+   }
+ 
+diff --git a/components/sync/service/device_statistics_scheduler.cc b/components/sync/service/device_statistics_scheduler.cc
+index 34411512771c8..7bcc06c0cdac2 100644
+--- a/components/sync/service/device_statistics_scheduler.cc
++++ b/components/sync/service/device_statistics_scheduler.cc
+@@ -40,9 +40,14 @@ DeviceStatisticsScheduler::DeviceStatisticsScheduler(
+       sync_server_url_(sync_server_url) {
+   CHECK(delegate_);
+   CHECK(pref_service_);
+-  CHECK(identity_manager_);
++  // Brave: standalone embedders (see //brave/pmaf) run with a null
++  // IdentityManager; the scheduler only dereferences it when the feature
++  // below is enabled, so accept null when it is disabled.
++  CHECK(identity_manager_ ||
++        !base::FeatureList::IsEnabled(kSyncRecordDeviceStatisticsMetrics));
+ 
+   if (base::FeatureList::IsEnabled(kSyncRecordDeviceStatisticsMetrics)) {
++    CHECK(identity_manager_);
+     if (identity_manager_->AreRefreshTokensLoaded()) {
+       ScheduleNextRun();
+     } else {
+diff --git a/components/sync/service/sync_auth_manager.cc b/components/sync/service/sync_auth_manager.cc
+index 801ac90d770bb..b58af7917e472 100644
+--- a/components/sync/service/sync_auth_manager.cc
++++ b/components/sync/service/sync_auth_manager.cc
+@@ -164,7 +169,11 @@ void SyncAuthManager::RegisterForAuthNotifications() {
+   DCHECK(!registered_for_auth_notifications_);
+   DCHECK(sync_account_.Get().account_info.account_id.empty());
+ 
+-  identity_manager_observation_.Observe(identity_manager_);
++  // Brave: standalone embedders run with a null IdentityManager (see
++  // //brave/pmaf and sync_auth_manager.cc.yaml).
++  if (identity_manager_) {
++    identity_manager_observation_.Observe(identity_manager_);
++  }
+   registered_for_auth_notifications_ = true;
+ 
+   // Initialize the sync account, without (immediately) notifying the delegate
+@@ -176,15 +185,21 @@ void SyncAuthManager::RegisterForAuthNotifications() {
+   // local state. Note that (as of 2021-01) this shouldn't happen in practice:
+   // Auth errors are not persisted, so it's unlikely that at this point in time
+   // (early during browser startup) an auth error has already been detected.
+-  const GoogleServiceAuthError token_error =
+-      identity_manager_->GetErrorStateOfRefreshTokenForAccount(
+-          sync_account_.Get().account_info.account_id);
+-  if (token_error.IsPersistentError()) {
+-    SetLastAuthError(token_error);
++  if (identity_manager_) {
++    const GoogleServiceAuthError token_error =
++        identity_manager_->GetErrorStateOfRefreshTokenForAccount(
++            sync_account_.Get().account_info.account_id);
++    if (token_error.IsPersistentError()) {
++      SetLastAuthError(token_error);
++    }
+   }
+ }
+ 
+ bool SyncAuthManager::IsActiveAccountInfoFullyLoaded() const {
++  if (!identity_manager_) {
++    // Brave: null IdentityManager implies no refresh-token dependency.
++    return true;
++  }
+   // The result of DetermineAccountToUse() is influenced by refresh tokens being
+   // loaded due to how IdentityManager::ComputeUnconsentedPrimaryAccountInfo()
+   // is implemented, which requires a refresh token.
+@@ -578,6 +595,10 @@ void SyncAuthManager::RequestAccessTokenNow() {
+   // Finally, kick off a new access token fetch.
+   partial_token_status_.token_request_time = base::Time::Now();
+   partial_token_status_.token_response_time = base::Time();
++  if (!identity_manager_) {
++    // Brave: seeded key-pair auth never needs an OAuth access token.
++    return;
++  }
+   ongoing_access_token_fetch_ =
+       identity_manager_->CreateAccessTokenFetcherForAccount(
+           sync_account_.Get().account_info.account_id,
+diff --git a/components/sync/service/sync_service_impl.cc b/components/sync/service/sync_service_impl.cc
+index 1be14eb4365a5..2215d4ab747fa 100644
+--- a/components/sync/service/sync_service_impl.cc
++++ b/components/sync/service/sync_service_impl.cc
+@@ -240,7 +240,10 @@ SyncServiceImpl::SyncServiceImpl(InitParams init_params)
+           std::move(init_params.network_connection_tracker)) {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+   DCHECK(sync_client_);
+-  DCHECK(IsLocalSyncEnabled() || identity_manager_ != nullptr);
++  // Brave: seeded key-pair sync without a signin stack (see //brave/pmaf and
++  // sync_auth_manager.cc.yaml) runs with a null IdentityManager.
++  DCHECK(IsLocalSyncEnabled() || identity_manager_ != nullptr ||
++         !sync_client_->GetIdentityManager());
+   CHECK(os_crypt_async_);
+ 
+   // If Sync is disabled via command line flag, then SyncServiceImpl
+diff --git a/net/android/network_library.cc b/net/android/network_library.cc
+index 6dc04f5d18efa..578ee67b4f014 100644
+--- a/net/android/network_library.cc
++++ b/net/android/network_library.cc
+@@ -54,6 +54,12 @@ BASE_FEATURE(kPropagateStrictEchMode,
+ 
+ std::vector<std::string> GetUserAddedRoots() {
+   std::vector<std::string> roots;
++  if (!base::android::IsJavaAvailable()) {
++    // Brave: standalone embedders (see //brave/pmaf) run the network stack
++    // without the Java certificate bridge; treat user-added roots as empty,
++    // matching the case of an Android device with no user-installed CAs.
++    return roots;
++  }
+   JNIEnv* env = AttachCurrentThread();
+ 
+   ScopedJavaLocalRef<jobjectArray> roots_byte_array =
+diff --git a/ui/base/device_form_factor_android.cc b/ui/base/device_form_factor_android.cc
+index 5cc65ab1ef046..b231cf4074f30 100644
+--- a/ui/base/device_form_factor_android.cc
++++ b/ui/base/device_form_factor_android.cc
+@@ -20,6 +20,11 @@ namespace ui {
+ // factor in VariationsServiceClient::GetCurrentFormFactor() and
+ // FormFactorMetricsProvider::GetFormFactor() for UMA.
+ DeviceFormFactor GetDeviceFormFactor() {
++  if (!base::android::IsJavaAvailable()) {
++    // Brave: standalone embedders (see //brave/pmaf) have no Java device
++    // bridge; assume a phone rather than tripping the CHECK below.
++    return DEVICE_FORM_FACTOR_PHONE;
++  }
+   if (base::android::device_info::is_tv()) {
+     return DEVICE_FORM_FACTOR_TV;
+   }

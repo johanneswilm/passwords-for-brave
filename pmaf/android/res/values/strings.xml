@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+  <string name="app_name">Passwords for Brave</string>
+  <string name="store_listing_title">Password Manager for Android/Brave</string>
+  <string name="non_affiliation">Not affiliated with or endorsed by Brave Software.</string>
+  <string name="autofill_service_label">Passwords for Brave</string>
+  <string name="onboarding_title">Your passwords, everywhere you sign in</string>
+  <string name="onboarding_body">Passwords for Brave stores an offline vault on this device and, once paired, joins your existing sync chain to show the passwords from your Brave devices. Not affiliated with or endorsed by Brave Software.</string>
+  <string name="get_started">Get started</string>
+  <string name="pair_chain">Join sync chain</string>
+  <string name="open_autofill_settings">Enable autofill service</string>
+  <string name="password_list">Passwords</string>
+  <string name="add_password">Add password</string>
+  <string name="edit_password">Edit password</string>
+  <string name="search_hint">Search</string>
+  <string name="field_origin">Site or app origin</string>
+  <string name="field_username">Username</string>
+  <string name="field_password">Password</string>
+  <string name="field_note">Note (optional)</string>
+  <string name="save">Save</string>
+  <string name="delete">Delete</string>
+  <string name="cancel">Cancel</string>
+  <string name="show_password">Show</string>
+  <string name="unlock">Unlock vault</string>
+  <string name="vault_locked">Vault is locked</string>
+  <string name="unlock_failed">Could not unlock</string>
+  <string name="seed_status_none">No sync chain joined</string>
+  <string name="seed_status_joined">Sync chain stored on this device</string>
+  <string name="pairing_words_hint">24 words, separated by spaces</string>
+  <string name="seed_status_joining">Joining sync chain…</string>
+  <string name="seed_status_join_failed">Could not join the sync chain; check the words and network</string>
+  <string name="pairing_title">Enter your 24-word (or 25-word) sync code</string>
+  <string name="pairing_hint">Words are separated by spaces. Optional 25th word is Brave\'s time-limited expiry word.</string>
+  <string name="join">Join</string>
+  <string name="sync_phase_note">Chain joining is enabled in an upcoming build; the code is stored Keystore-wrapped on this device.</string>
+  <string name="about">About</string>
+</resources>

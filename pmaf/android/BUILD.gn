@@ -1,0 +1,74 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/pmaf/pmaf.gni")
+import("//build/config/android/rules.gni")
+import("java_srcs.gni")
+
+# Native vault/crypto/JNI library packaged into the APK.
+#
+# The JNI .cc is a *direct* source (not just a dep) so its objects are kept:
+# with android_only_explicit_jni_exports.lst the only exported symbol is
+# JNI_OnLoad, so JNI_OnLoad must live here and register all natives itself.
+shared_library("pmaf_native") {
+  sources = [
+    "../jni/jni_zero_registration_stubs.cc",
+    "../jni/pmaf_jni.cc",
+  ]
+
+  deps = [
+    "//brave/pmaf/core",
+    "//mojo/core/embedder",
+  ]
+
+  if (pmaf_enable_sync) {
+    deps += [ "//brave/pmaf/core/sync" ]
+  }
+}
+
+# App resources (layouts, values, xml config, launcher icon). Generates the
+# R class consumed by pmaf_java.
+android_resources("pmaf_java_resources") {
+  sources = [
+    "res/drawable/ic_launcher_foreground.xml",
+    "res/layout/autofill_item.xml",
+    "res/layout/edit_activity.xml",
+    "res/layout/entry_item.xml",
+    "res/layout/list_activity.xml",
+    "res/layout/main_activity.xml",
+    "res/layout/onboarding_activity.xml",
+    "res/layout/pairing_activity.xml",
+    "res/mipmap-anydpi-v26/ic_launcher.xml",
+    "res/values/colors.xml",
+    "res/values/strings.xml",
+    "res/values/styles.xml",
+    "res/xml/autofill_service_configuration.xml",
+  ]
+}
+
+android_library("pmaf_java") {
+  # Java package derives from the apk's AndroidManifest.xml package.
+  sources = pmaf_java_sources
+
+  resources_package = "app.passwordsforbrave.android"
+
+  deps = [ ":pmaf_java_resources" ]
+}
+
+android_apk("pmaf_apk") {
+  apk_name = "PasswordsForBrave"
+  android_manifest = "AndroidManifest.xml"
+  manifest_package = "app.passwordsforbrave.android"
+
+  min_sdk_version = 28
+  version_code = "1"
+  version_name = "0.1.0"
+
+  enable_lint = true
+
+  deps = [ ":pmaf_java" ]
+
+  shared_libraries = [ ":pmaf_native" ]
+}

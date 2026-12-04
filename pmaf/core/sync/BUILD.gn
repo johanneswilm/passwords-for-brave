@@ -1,0 +1,41 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Phase 2 sync-engine adapters (behind pmaf_enable_sync). APIs are pinned to
+# the checked-out Chromium; iterate compile-first.
+
+source_set("sync") {
+  sources = [
+    "pmaf_network.cc",
+    "pmaf_network.h",
+    "pmaf_sync_service.cc",
+    "pmaf_sync_service.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/components/brave_sync:features",
+    "//brave/components/brave_sync:network_time_helper",
+    "//brave/components/brave_sync:prefs",
+    "//brave/components/brave_sync:time_limited_codes",
+    "//brave/pmaf/core",
+    "//components/browser_sync",
+    "//components/network_time",
+    "//components/os_crypt/async/browser",
+    "//components/password_manager/core/browser",
+    "//components/prefs",
+    "//components/signin/public/base",
+    "//components/sync",
+    "//components/sync/invalidations",
+    "//components/sync_device_info",
+    "//components/trusted_vault",
+    "//mojo/public/cpp/bindings",
+    "//net",
+    "//services/cert_verifier:lib",
+    "//services/network:network_service",
+    "//services/network/public/cpp",
+    "//url",
+  ]
+}

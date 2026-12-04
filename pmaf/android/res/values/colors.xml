@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+  <color name="pmaf_primary">#3B0764</color>
+  <color name="pmaf_accent">#E9004C</color>
+  <color name="pmaf_background">#FFFFFF</color>
+  <color name="ic_launcher_background">#101A2C</color>
+</resources>

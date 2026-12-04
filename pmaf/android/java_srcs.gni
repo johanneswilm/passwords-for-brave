@@ -1,0 +1,23 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+pmaf_java_sources = [
+  "java/app/passwordsforbrave/android/PmafApplication.java",
+  "java/app/passwordsforbrave/android/MainActivity.java",
+  "java/app/passwordsforbrave/android/crypto/KeystoreBridge.java",
+  "java/app/passwordsforbrave/android/sync/SyncBridge.java",
+  "java/app/passwordsforbrave/android/ui/OnboardingActivity.java",
+  "java/app/passwordsforbrave/android/ui/PairingActivity.java",
+  "java/app/passwordsforbrave/android/ui/EditEntryActivity.java",
+  "java/app/passwordsforbrave/android/ui/PasswordListActivity.java",
+  "java/app/passwordsforbrave/android/autofill/AssetLinksVerifier.java",
+  "java/app/passwordsforbrave/android/autofill/PmafAutofillService.java",
+  "java/app/passwordsforbrave/android/autofill/PmafViewStructureParser.java",
+  "java/app/passwordsforbrave/android/autofill/UnlockForFillActivity.java",
+  "java/app/passwordsforbrave/android/util/BiometricGate.java",
+  "java/app/passwordsforbrave/android/util/InsetsSupport.java",
+  "java/app/passwordsforbrave/android/vault/VaultBridge.java",
+  "java/app/passwordsforbrave/android/vault/VaultEntry.java",
+]
