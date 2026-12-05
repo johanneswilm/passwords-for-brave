@@ -2,7 +2,8 @@
 <!-- Passwords for Brave keeps its vault in no_backup/ and disables backups;
      this file exists only to satisfy lint's DataExtractionRules check against
      the bundled androidx.core AAR manifest. -->
-<data-extraction-rules>
+<data-extraction-rules xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedResources">
   <cloud-backup>
     <exclude domain="root" path="." />
   </cloud-backup>
