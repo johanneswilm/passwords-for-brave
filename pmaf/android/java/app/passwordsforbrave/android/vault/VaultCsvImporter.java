@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -90,7 +91,7 @@ public final class VaultCsvImporter {
     int pass = -1;
     int note = -1;
     for (int i = 0; i < header.length; i++) {
-      String h = header[i].trim().toLowerCase();
+      String h = header[i].trim().toLowerCase(Locale.ROOT);
       if (h.equals("name")) {
         name = i;
       } else if (h.equals("url") || h.equals("login_uri")) {

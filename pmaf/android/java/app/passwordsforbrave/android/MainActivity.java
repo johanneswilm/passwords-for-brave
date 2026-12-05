@@ -63,9 +63,6 @@ public class MainActivity extends Activity {
     Button credentials = findViewById(R.id.btn_credential_provider);
     credentials.setOnClickListener(v -> {
       Intent intent = new Intent("com.android.credentialmanager.CREDENTIAL_PROVIDER");
-      if (intent.resolveActivity(getPackageManager()) == null) {
-        intent = new Intent(Settings.ACTION_SECURITY_SETTINGS);
-      }
       try {
         startActivity(intent);
       } catch (android.content.ActivityNotFoundException e) {

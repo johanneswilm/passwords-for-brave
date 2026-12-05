@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Passwords for Brave keeps its vault in no_backup/ and disables backups;
+     this file exists only to satisfy lint's DataExtractionRules check against
+     the bundled androidx.core AAR manifest. -->
+<data-extraction-rules>
+  <cloud-backup>
+    <exclude domain="root" path="." />
+  </cloud-backup>
+  <device-transfer>
+    <exclude domain="root" path="." />
+  </device-transfer>
+</data-extraction-rules>

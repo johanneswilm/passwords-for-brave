@@ -47,6 +47,7 @@ android_resources("pmaf_java_resources") {
     "res/values/styles.xml",
     "res/xml/autofill_service_configuration.xml",
     "res/xml/provider.xml",
+    "res/xml/data_extraction_rules.xml",
   ]
 }
 
