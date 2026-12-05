@@ -21,8 +21,11 @@ import app.passwordsforbrave.android.ui.OnboardingActivity;
 import app.passwordsforbrave.android.ui.PasswordListActivity;
 import app.passwordsforbrave.android.ui.PairingActivity;
 import app.passwordsforbrave.android.vault.VaultBridge;
+import app.passwordsforbrave.android.vault.VaultCsvImporter;
 
 public class MainActivity extends Activity {
+  private static final int REQUEST_IMPORT_CSV = 5501;
+
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
@@ -55,6 +58,21 @@ public class MainActivity extends Activity {
       startActivity(intent);
     });
 
+    // Android 14+ routes password saves through Credential Manager, whose
+    // provider is chosen in the "Passwords & accounts" preference screen.
+    Button credentials = findViewById(R.id.btn_credential_provider);
+    credentials.setOnClickListener(v -> {
+      Intent intent = new Intent("com.android.credentialmanager.CREDENTIAL_PROVIDER");
+      if (intent.resolveActivity(getPackageManager()) == null) {
+        intent = new Intent(Settings.ACTION_SECURITY_SETTINGS);
+      }
+      try {
+        startActivity(intent);
+      } catch (android.content.ActivityNotFoundException e) {
+        startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS));
+      }
+    });
+
     // Development convenience: forward a --es seed_words extra to pairing.
     String seedExtra = getIntent().getStringExtra("seed_words");
     if (seedExtra != null && !seedExtra.isEmpty()) {
@@ -62,6 +80,21 @@ public class MainActivity extends Activity {
       pairIntent.putExtra("seed_words", seedExtra);
       startActivity(pairIntent);
     }
+
+    Button importButton = findViewById(R.id.btn_import);
+    importButton.setOnClickListener(v -> {
+      Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+      pick.addCategory(Intent.CATEGORY_OPENABLE);
+      pick.setType("*/*");
+      pick.putExtra(Intent.EXTRA_MIME_TYPES,
+              new String[] {"text/csv", "text/comma-separated-values",
+                      "text/plain", "application/csv"});
+      try {
+        startActivityForResult(pick, REQUEST_IMPORT_CSV);
+      } catch (android.content.ActivityNotFoundException e) {
+        // No file manager to pick a CSV from.
+      }
+    });
 
     rejoinChainInBackground();
   }
@@ -89,6 +122,22 @@ public class MainActivity extends Activity {
     if (status != null) {
       status.setText(SyncBridge.hasSeed() ? R.string.seed_status_joined
                                           : R.string.seed_status_none);
+    }
+  }
+
+  @Override
+  protected void onActivityResult(int requestCode, int resultCode,
+                                  Intent data) {
+    super.onActivityResult(requestCode, resultCode, data);
+    if (requestCode == REQUEST_IMPORT_CSV && resultCode == RESULT_OK
+            && data != null && data.getData() != null) {
+      VaultBridge.init(this);
+      VaultCsvImporter.importCsv(this, data.getData(), (imported, total) ->
+              runOnUiThread(() -> android.widget.Toast.makeText(
+                      this,
+                      getString(R.string.import_done, imported, total),
+                      android.widget.Toast.LENGTH_LONG)
+                      .show()));
     }
   }
 }

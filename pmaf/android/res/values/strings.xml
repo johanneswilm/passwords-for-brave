@@ -34,4 +34,10 @@
   <string name="join">Join</string>
   <string name="sync_phase_note">Chain joining is enabled in an upcoming build; the code is stored Keystore-wrapped on this device.</string>
   <string name="about">About</string>
+  <string name="credential_create_label">Save to Brave passwords</string>
+  <string name="credential_create_desc">Passwords for Brave</string>
+  <string name="credential_save_failed">Could not save the password</string>
+  <string name="open_credential_provider_settings">Enable password saving (Credential Manager)</string>
+  <string name="import_passwords_csv">Import passwords (CSV)</string>
+  <string name="import_done">Imported %1$d of %2$d</string>
 </resources>

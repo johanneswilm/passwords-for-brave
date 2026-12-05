@@ -41,10 +41,12 @@ android_resources("pmaf_java_resources") {
     "res/layout/onboarding_activity.xml",
     "res/layout/pairing_activity.xml",
     "res/mipmap-anydpi-v26/ic_launcher.xml",
+    "res/raw/credentials_privileged_allowlist.json",
     "res/values/colors.xml",
     "res/values/strings.xml",
     "res/values/styles.xml",
     "res/xml/autofill_service_configuration.xml",
+    "res/xml/provider.xml",
   ]
 }
 
@@ -54,7 +56,11 @@ android_library("pmaf_java") {
 
   resources_package = "app.passwordsforbrave.android"
 
-  deps = [ ":pmaf_java_resources" ]
+  deps = [
+    ":pmaf_java_resources",
+    "//base:base_java",
+    "//third_party/androidx:androidx_credentials_credentials_java",
+  ]
 }
 
 android_apk("pmaf_apk") {
@@ -63,8 +69,17 @@ android_apk("pmaf_apk") {
   manifest_package = "app.passwordsforbrave.android"
 
   min_sdk_version = 28
-  version_code = "1"
-  version_name = "0.1.0"
+  version_code = "2"
+  version_name = "0.2.0"
+
+  # Release signing: pass real values via GN args (see
+  # pmaf/tools/release_build.sh). Defaults to Chromium's debug key so local
+  # dev builds are unaffected.
+  if (defined(pmaf_keystore_path) && pmaf_keystore_path != "") {
+    keystore_path = pmaf_keystore_path
+    keystore_name = pmaf_keystore_name
+    keystore_password = pmaf_keystore_password
+  }
 
   enable_lint = true
 

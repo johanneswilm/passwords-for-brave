@@ -40,6 +40,20 @@
       android:layout_marginTop="8dp"
       android:text="@string/open_autofill_settings" />
 
+  <Button
+      android:id="@+id/btn_credential_provider"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:text="@string/open_credential_provider_settings" />
+
+  <Button
+      android:id="@+id/btn_import"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:text="@string/import_passwords_csv" />
+
   <TextView
       android:layout_width="match_parent"
       android:layout_height="wrap_content"

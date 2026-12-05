@@ -1,0 +1,104 @@
+name: Build & release APK
+
+# The APK is a Chromium/Brave embedder: building it needs a ~120 GB
+# brave-core checkout plus Brave's brave_services_key. That cannot run on
+# GitHub-hosted runners, so this workflow targets a self-hosted runner that
+# already has the checkout prepared (see `pmaf/tools/bootstrap_brave_env.sh`
+# and `pmaf/tools/build.sh`).
+#
+# Runner requirements:
+#   labels: [self-hosted, linux, x64, pmaf-build]
+#   A prepared brave-core checkout whose root is given by PMAF_WORKSPACE
+#   (default: $HOME/src/brave), with `pnpm run init --target_os=android
+#   --target_arch=arm64` already completed and brave_services_key in args.gn.
+#   Node 26 + pnpm 11 and depot_tools on PATH (the build scripts set these).
+#
+# Required repository secrets:
+#   PMAF_KEYSTORE_B64       base64 of the release keystore (.keystore/jks)
+#   PMAF_KEYSTORE_NAME      keystore key alias (e.g. pmaf)
+#   PMAF_KEYSTORE_PASSWORD  keystore/key password
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version for a manual build (e.g. 0.2.0); ignored for tag pushes'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux, x64, pmaf-build]
+    steps:
+      - name: Check out release repo
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            REF="${GITHUB_REF_NAME}"
+            VERSION="${REF#v}"
+          else
+            VERSION="${{ inputs.version }}"
+            VERSION="${VERSION#v}"
+            if [ -z "$VERSION" ]; then echo "workflow_dispatch needs a version input" >&2; exit 1; fi
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Resolved version: $VERSION"
+
+      - name: Restore release keystore
+        shell: bash
+        env:
+          PMAF_KEYSTORE_B64: ${{ secrets.PMAF_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/pmaf-release.keystore"
+          printf '%s' "$PMAF_KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          echo "PMAF_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
+
+      - name: Build signed APK
+        shell: bash
+        env:
+          PMAF_WORKSPACE: ${{ vars.PMAF_WORKSPACE }}
+          PMAF_KEYSTORE_NAME: ${{ secrets.PMAF_KEYSTORE_NAME }}
+          PMAF_KEYSTORE_PASSWORD: ${{ secrets.PMAF_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          WORKSPACE="${PMAF_WORKSPACE:-$HOME/src/brave}"
+          # Overlay this repo's pmaf/ onto the prepared brave-core checkout so
+          # the build reflects exactly the tagged sources.
+          rsync -a --delete "$GITHUB_WORKSPACE/pmaf/" "$WORKSPACE/src/brave/pmaf/"
+          bash "$WORKSPACE/src/brave/pmaf/tools/release_build.sh" 2>&1 | tee "$RUNNER_TEMP/build.log"
+          APK="$(grep '^RELEASE_APK=' "$RUNNER_TEMP/build.log" | tail -1 | cut -d= -f2-)"
+          test -f "$APK"
+          cp "$APK" "$GITHUB_WORKSPACE/PasswordsForBrave-${{ steps.ver.outputs.version }}.apk"
+          echo "APK=$GITHUB_WORKSPACE/PasswordsForBrave-${{ steps.ver.outputs.version }}.apk" >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PasswordsForBrave-${{ steps.ver.outputs.version }}
+          path: ${{ env.APK }}
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          gh release view "$TAG" >/dev/null 2>&1 && \
+            gh release upload "$TAG" "$APK" --clobber || \
+            gh release create "$TAG" "$APK" \
+              --title "Passwords for Brave $TAG" \
+              --generate-notes

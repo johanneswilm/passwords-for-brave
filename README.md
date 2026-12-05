@@ -43,7 +43,9 @@ and not affiliated with Brave Software.
 
 - `pmaf/` — the whole app (GN targets under `//brave/pmaf`): native C++
   (sync engine glue, vault, JNI) + Java app layer (autofill service,
-  vault UI, unlock).
+  Android 14+ Credential Manager provider, vault UI, CSV import, unlock).
+- `.github/workflows/build-release.yml` — self-hosted build + release
+  pipeline (see Building).
 - `patches/brave-core.patch` — changes to `src/brave` (build-graph hook,
   passwords-only sync defaults, plaster `.yaml` files documenting the
   Chromium guards below).
@@ -77,7 +79,44 @@ files in `brave-core.patch` help rebases via
    builds embed the same client key Brave ships with.
 
 A prebuilt APK for the current state is attached to the latest
-[release](releases).
+[release](/releases).
+
+### Signed release build
+
+Local dev builds use Chromium's debug key. Release builds sign with a
+private keystore via `pmaf/tools/release_build.sh`:
+
+```bash
+PMAF_KEYSTORE=~/keys/pmaf-release/pmaf-release.keystore \
+PMAF_KEYSTORE_NAME=pmaf \
+PMAF_KEYSTORE_PASSWORD=... \
+pmaf/tools/release_build.sh
+```
+
+The script appends the signing args to `args.gn`, builds `brave/pmaf:pmaf`,
+and verifies the output carries the `CN=Passwords for Brave` certificate
+(it refuses a debug-key APK).
+
+### CI (self-hosted runner)
+
+Building the APK needs a ~120 GB brave-core checkout plus
+`brave_services_key`, so it cannot run on GitHub-hosted runners. The
+workflow in `.github/workflows/build-release.yml` runs on a self-hosted
+runner labelled `self-hosted, linux, x64, pmaf-build` that already has a
+prepared checkout:
+
+- `vars.PMAF_WORKSPACE` — path to that checkout (default `$HOME/src/brave`).
+- Secrets: `PMAF_KEYSTORE_B64` (base64 keystore), `PMAF_KEYSTORE_NAME`,
+  `PMAF_KEYSTORE_PASSWORD`.
+
+On a `v*` tag push the job overlays this repo's `pmaf/` onto the checkout,
+runs the signed release build, and publishes a GitHub Release with the APK.
+A manual `workflow_dispatch` run builds and uploads the APK as an artifact
+without releasing.
+
+Note: APKs from before this CI change were signed with Chromium's debug key,
+so a release-key APK cannot update them in place — uninstall the old build
+first.
 
 ## Privacy
 

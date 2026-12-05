@@ -14,10 +14,13 @@ pmaf_java_sources = [
   "java/app/passwordsforbrave/android/ui/PasswordListActivity.java",
   "java/app/passwordsforbrave/android/autofill/AssetLinksVerifier.java",
   "java/app/passwordsforbrave/android/autofill/PmafAutofillService.java",
+  "java/app/passwordsforbrave/android/autofill/PmafCredentialProviderService.java",
+  "java/app/passwordsforbrave/android/autofill/CredentialAuthActivity.java",
   "java/app/passwordsforbrave/android/autofill/PmafViewStructureParser.java",
   "java/app/passwordsforbrave/android/autofill/UnlockForFillActivity.java",
   "java/app/passwordsforbrave/android/util/BiometricGate.java",
   "java/app/passwordsforbrave/android/util/InsetsSupport.java",
   "java/app/passwordsforbrave/android/vault/VaultBridge.java",
+  "java/app/passwordsforbrave/android/vault/VaultCsvImporter.java",
   "java/app/passwordsforbrave/android/vault/VaultEntry.java",
 ]
