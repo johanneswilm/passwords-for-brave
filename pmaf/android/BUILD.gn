@@ -58,7 +58,6 @@ android_library("pmaf_java") {
 
   deps = [
     ":pmaf_java_resources",
-    "//base:base_java",
     "//third_party/androidx:androidx_credentials_credentials_java",
   ]
 }

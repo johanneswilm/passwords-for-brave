@@ -8,7 +8,6 @@ package app.passwordsforbrave.android.vault;
 import android.content.Context;
 import android.net.Uri;
 
-import org.chromium.base.Log;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -29,8 +28,6 @@ public final class VaultCsvImporter {
   public interface Callback {
     void onDone(int imported, int total);
   }
-
-  private static final String TAG = "VaultCsvImporter";
 
   private VaultCsvImporter() {}
 
@@ -67,7 +64,6 @@ public final class VaultCsvImporter {
           imported++;
         }
       }
-      Log.i(TAG, "imported " + imported + " of " + rows.size());
       return new int[] {imported, rows.size()};
     } catch (Exception e) {
       return new int[] {0, rows.size()};

@@ -7,6 +7,7 @@ package app.passwordsforbrave.android.autofill;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.widget.Toast;
@@ -19,7 +20,6 @@ import androidx.credentials.provider.PendingIntentHandler;
 import androidx.credentials.provider.ProviderCreateCredentialRequest;
 import androidx.credentials.provider.ProviderGetCredentialRequest;
 
-import org.chromium.base.Log;
 
 import app.passwordsforbrave.android.R;
 import app.passwordsforbrave.android.util.BiometricGate;
@@ -34,13 +34,13 @@ import app.passwordsforbrave.android.vault.VaultEntry;
  * is present. Always finishes with either a response set on the Intent or a
  * cancellation, never leaving the picker hanging.
  */
+@SuppressLint("NewApi")
 public class CredentialAuthActivity extends Activity {
   public static final String ACTION_GET = "app.passwordsforbrave.GET";
   public static final String ACTION_CREATE = "app.passwordsforbrave.CREATE";
 
   public static final String EXTRA_PRIMARY_KEY = "primary_key";
 
-  private static final String TAG = "PmafCredAuth";
   private static final String STATE_UNLOCK_PENDING = "unlock_pending";
 
   private long mPrimaryKey = -1;
@@ -56,7 +56,6 @@ public class CredentialAuthActivity extends Activity {
     mPrimaryKey = getIntent().getLongExtra(EXTRA_PRIMARY_KEY, -1);
     setFinishOnTouchOutside(false);
     if (!PmafCredentialProviderService.hasRequest(getIntent(), mAction)) {
-      Log.w(TAG, "rejecting intent without a provider request");
       cancel();
       return;
     }
@@ -111,8 +110,7 @@ public class CredentialAuthActivity extends Activity {
       } else {
         cancel();
       }
-    } catch (RuntimeException e) {
-      Log.w(TAG, "respond failed", e);
+    } catch (RuntimeException ignored) {
       cancel();
     }
   }

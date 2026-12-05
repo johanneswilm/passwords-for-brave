@@ -7,6 +7,7 @@ package app.passwordsforbrave.android.autofill;
 
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.os.OutcomeReceiver;
@@ -32,7 +33,6 @@ import androidx.credentials.provider.PendingIntentHandler;
 import androidx.credentials.provider.ProviderClearCredentialStateRequest;
 import androidx.credentials.provider.ProviderCreateCredentialRequest;
 
-import org.chromium.base.Log;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,9 +56,9 @@ import app.passwordsforbrave.android.vault.VaultEntry;
  * {@link CredentialAuthActivity}, which verifies the system-filled request
  * and requires a device-credential unlock before returning the credential.
  */
+@SuppressLint("NewApi")
 public class PmafCredentialProviderService
         extends androidx.credentials.provider.CredentialProviderService {
-  private static final String TAG = "PmafCredPvd";
   private static final int MAX_ENTRIES = 20;
   private static final int CREATE_REQUEST_CODE = 2;
 
@@ -80,8 +80,7 @@ public class PmafCredentialProviderService
                 new BeginGetCredentialResponse.Builder();
         builder.setCredentialEntries(collectEntries(request));
         callback.onResult(builder.build());
-      } catch (RuntimeException e) {
-        Log.w(TAG, "beginGet failed", e);
+      } catch (RuntimeException ignored) {
         callback.onError(
                 new GetCredentialUnknownException("vault read failed"));
       }
@@ -181,8 +180,7 @@ public class PmafCredentialProviderService
                           .build());
         }
         callback.onResult(builder.build());
-      } catch (RuntimeException e) {
-        Log.w(TAG, "beginCreate failed", e);
+      } catch (RuntimeException ignored) {
         callback.onError(new CreateCredentialUnknownException(
                 "cannot prepare save"));
       }
@@ -200,7 +198,7 @@ public class PmafCredentialProviderService
       try {
         VaultBridge.resetVault();
         callback.onResult(null);
-      } catch (RuntimeException e) {
+      } catch (RuntimeException ignored) {
         callback.onError(
                 new ClearCredentialUnknownException("vault reset failed"));
       }
@@ -224,7 +222,7 @@ public class PmafCredentialProviderService
     try {
       String origin = info.getOrigin(allowlist);
       return origin == null || origin.isEmpty() ? null : origin;
-    } catch (RuntimeException e) {
+    } catch (RuntimeException ignored) {
       return null;
     }
   }
@@ -248,8 +246,7 @@ public class PmafCredentialProviderService
         buf.write(chunk, 0, n);
       }
       return buf.toString("UTF-8");
-    } catch (java.io.IOException e) {
-      Log.w(TAG, "allowlist load failed", e);
+    } catch (java.io.IOException ignored) {
       return "";
     }
   }
@@ -266,7 +263,7 @@ public class PmafCredentialProviderService
       try {
         java.net.URI uri = java.net.URI.create(origin);
         return uri.getHost();
-      } catch (IllegalArgumentException e) {
+      } catch (IllegalArgumentException ignored) {
         return null;
       }
     }
