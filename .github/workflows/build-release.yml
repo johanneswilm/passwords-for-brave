@@ -31,9 +31,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: pmaf-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: [self-hosted, linux, x64, pmaf-build]
+    timeout-minutes: 60
     steps:
       - name: Check out release repo
         uses: actions/checkout@v4
