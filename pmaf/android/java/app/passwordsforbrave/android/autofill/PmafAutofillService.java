@@ -423,14 +423,27 @@ public class PmafAutofillService extends AutofillService {
     }
     if (requireAuth) {
       // Require biometric / device-credential unlock before the first fill of
-      // a session: the framework holds the values and applies them only after
-      // the authentication activity completes with RESULT_OK.
+      // a session. The authentication PendingIntent must be mutable (the
+      // framework adds the autofill session arguments), and the activity
+      // returns the fully populated Dataset on success.
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         Intent intent = new Intent(this, UnlockForFillActivity.class);
+        intent.putExtra(UnlockForFillActivity.EXTRA_PRIMARY_KEY,
+                entry.primaryKey);
+        if (usernameField != null) {
+          intent.putExtra(UnlockForFillActivity.EXTRA_USERNAME_ID,
+                  usernameField);
+        }
+        if (emailField != null) {
+          intent.putExtra(UnlockForFillActivity.EXTRA_EMAIL_ID, emailField);
+        }
+        if (passwordField != null) {
+          intent.putExtra(UnlockForFillActivity.EXTRA_PASSWORD_ID,
+                  passwordField);
+        }
         PendingIntent pendingIntent = PendingIntent.getActivity(
-                this, 0, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT
-                        | PendingIntent.FLAG_IMMUTABLE);
+                this, (int) entry.primaryKey, intent,
+                PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         RemoteViews authPresentation =
                 new RemoteViews(getPackageName(), R.layout.autofill_item);
         authPresentation.setTextViewText(R.id.entry_title,

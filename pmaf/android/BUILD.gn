@@ -69,8 +69,8 @@ android_apk("pmaf_apk") {
   manifest_package = "app.passwordsforbrave.android"
 
   min_sdk_version = 28
-  version_code = "2"
-  version_name = "0.2.0"
+  version_code = "3"
+  version_name = "0.2.1"
 
   # Release signing: pass real values via GN args (see
   # pmaf/tools/release_build.sh). Defaults to Chromium's debug key so local
